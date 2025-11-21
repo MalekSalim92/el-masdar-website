@@ -2,18 +2,18 @@ import { sanityClient } from "../../lib/sanity";
 import Link from "next/link";
 
 type BankSummary = {
-  title: {
-    fr: string;
-    ar: string;
-  };
+  title: { fr: string; ar: string };
   slug: string;
 };
 
-type BanquesProps = {
-  banks: BankSummary[];
-};
+export default async function Banques() {
+  const banks: BankSummary[] = await sanityClient.fetch(`
+    *[_type=="article" && category->title.fr=="Banques"]{
+      title,
+      "slug": slug.current
+    }
+  `);
 
-export default function Banques({ banks }: BanquesProps) {
   return (
     <div className="container mx-auto p-4">
       <h1 className="text-3xl font-bold mb-4">Banques / البنوك</h1>
@@ -28,15 +28,4 @@ export default function Banques({ banks }: BanquesProps) {
       </ul>
     </div>
   );
-}
-
-export async function getStaticProps() {
-  const banks = await sanityClient.fetch(`
-    *[_type=="article" && category->title.fr=="Banques"]{
-      title,
-      "slug": slug.current
-    }
-  `);
-
-  return { props: { banks } };
 }
